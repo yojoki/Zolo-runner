@@ -1,15 +1,20 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Zolo Running App API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: runs
+    description: Run tracking operations
+  - name: goals
+    description: Training goals and plans
+  - name: profile
+    description: User profile and stats
 paths:
   /healthz:
     get:
@@ -24,6 +29,120 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /runs:
+    get:
+      operationId: getRuns
+      tags: [runs]
+      summary: Get all runs
+      responses:
+        "200":
+          description: List of runs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Run"
+    post:
+      operationId: createRun
+      tags: [runs]
+      summary: Save a completed run
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRunRequest"
+      responses:
+        "201":
+          description: Run saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Run"
+
+  /runs/{id}:
+    get:
+      operationId: getRun
+      tags: [runs]
+      summary: Get a specific run
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Run detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Run"
+        "404":
+          description: Run not found
+
+  /goals:
+    get:
+      operationId: getGoals
+      tags: [goals]
+      summary: Get training plans/goals
+      responses:
+        "200":
+          description: List of training plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrainingPlan"
+
+  /profile:
+    get:
+      operationId: getProfile
+      tags: [profile]
+      summary: Get user profile and stats
+      responses:
+        "200":
+          description: User profile with stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+    put:
+      operationId: updateProfile
+      tags: [profile]
+      summary: Update user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileRequest"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /stats/weekly:
+    get:
+      operationId: getWeeklyStats
+      tags: [profile]
+      summary: Get weekly running stats
+      responses:
+        "200":
+          description: Weekly stats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WeeklyStat"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +153,189 @@ components:
       required:
         - status
 
+    Run:
+      type: object
+      properties:
+        id:
+          type: integer
+        distanceKm:
+          type: number
+          format: float
+        durationSeconds:
+          type: integer
+        caloriesBurned:
+          type: integer
+        avgPaceMinPerKm:
+          type: number
+          format: float
+        startedAt:
+          type: string
+          format: date-time
+        routePoints:
+          type: array
+          items:
+            $ref: "#/components/schemas/LatLng"
+        notes:
+          type: string
+      required:
+        - id
+        - distanceKm
+        - durationSeconds
+        - caloriesBurned
+        - avgPaceMinPerKm
+        - startedAt
+
+    CreateRunRequest:
+      type: object
+      properties:
+        distanceKm:
+          type: number
+          format: float
+        durationSeconds:
+          type: integer
+        caloriesBurned:
+          type: integer
+        avgPaceMinPerKm:
+          type: number
+          format: float
+        startedAt:
+          type: string
+          format: date-time
+        routePoints:
+          type: array
+          items:
+            $ref: "#/components/schemas/LatLng"
+        notes:
+          type: string
+      required:
+        - distanceKm
+        - durationSeconds
+        - caloriesBurned
+        - avgPaceMinPerKm
+        - startedAt
+
+    LatLng:
+      type: object
+      properties:
+        lat:
+          type: number
+          format: float
+        lng:
+          type: number
+          format: float
+      required:
+        - lat
+        - lng
+
+    TrainingPlan:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        targetDistanceKm:
+          type: number
+          format: float
+        durationWeeks:
+          type: integer
+        difficulty:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        weeklyRunsCount:
+          type: integer
+        imageUrl:
+          type: string
+      required:
+        - id
+        - name
+        - description
+        - targetDistanceKm
+        - durationWeeks
+        - difficulty
+        - weeklyRunsCount
+
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        totalRuns:
+          type: integer
+        totalDistanceKm:
+          type: number
+          format: float
+        totalCalories:
+          type: integer
+        personalBestKm:
+          type: number
+          format: float
+        personalBestPace:
+          type: number
+          format: float
+        weeklyGoalKm:
+          type: number
+          format: float
+        currentWeekKm:
+          type: number
+          format: float
+        badges:
+          type: array
+          items:
+            $ref: "#/components/schemas/Badge"
+      required:
+        - id
+        - name
+        - totalRuns
+        - totalDistanceKm
+        - totalCalories
+
+    UpdateProfileRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        weeklyGoalKm:
+          type: number
+          format: float
+      required:
+        - name
+
+    Badge:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+        earnedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - description
+        - icon
+
+    WeeklyStat:
+      type: object
+      properties:
+        day:
+          type: string
+        distanceKm:
+          type: number
+          format: float
+        durationSeconds:
+          type: integer
+      required:
+        - day
+        - distanceKm
+        - durationSeconds

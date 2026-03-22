@@ -1,0 +1,49 @@
+# Zolo Running App UI/UX Research & Prompt
+
+The **Zolo** running app should closely emulate the Adidas Running (formerly Runtastic) design language.  Official Adidas branding uses a **high-contrast palette**: primarily **black (#000000)** and **white (#FFFFFF)** backgrounds, with a vivid **golden-yellow accent (#EDE734)** (Adidas’s “Golden Dream” color)【11†L271-L275】.  The typography is a custom geometric sans (Adihaus DIN) designed for easy readability at small sizes【39†L560-L563】.  For example, an official Adidas Running screenshot shows black text on a white panel with a bright golden **Pause** button【16†embed_image】.  We will adopt the same approach: a dark app bar or background with white panels for stats, and **#EDE734** for primary buttons and highlights【11†L271-L275】.  In lieu of the proprietary font, use a bold geometric sans-serif (similar to DIN) for headings and a clean sans for body text, matching the brand’s style【39†L560-L563】.  
+
+【16†embed_image】 *Figure: Adidas Running app’s run-tracking screen (Google Play) uses bold black/white UI with a golden-yellow accent【11†L271-L275】. The large timer and stats are rendered in a clear sans-serif font, consistent with Adidas’s in-house “Adihaus” typeface【39†L560-L563】.*
+
+## Core Screens & Layout
+
+- **Run Tracking (Home) Screen:** Show a large **elapsed-time timer** at the top, with key metrics **Distance (km)**, **Duration**, and **Calories** displayed prominently below. According to the official app features, runners can monitor “distance, pace, calories burned, [etc.]”【41†L137-L140】. We should present these in large bold text or cards.  The background should be a live **Google Map** view (using Maps SDK) showing the real-time route as a polyline. At the bottom (or a corner), place a conspicuous **Start/Pause** button in golden-yellow (#EDE734) and a **Finish** or **Stop** button (commonly red) as in the reference.  Keep other UI chrome minimal: a slim status bar and small Adidas logo/icon on top.
+
+- **Training Goals Screen:** Provide a **list of preset run plans** (e.g. “5K Beginner”, “Marathon Intermediate”) as selectable cards or list items, similar to Adidas’s “Get Active” plans on their site. Each card uses a white or light background with black text and the accent color for selected states. Include brief stats or icons indicating difficulty. This screen should feel clean and encouraging.
+
+- **Stats / Profile Screen:** Show the user’s running history and achievements. Use charts or progress bars (dark background with neon/brand-colored lines) to display weekly or monthly distance. Include a summary of total runs, badges, and social elements (like friend or club challenges). The layout can use rounded cards and subtle shadows to separate sections.
+
+- **Navigation:** Use a bottom tab bar or swipeable screens with icons for Home (Run), Goals/Plans, and Profile/Stats. Icons should be simple outlines in white or brand-yellow, consistent with Adidas’s flat style.
+
+## Google Maps Integration
+
+Integrate **Google Maps Platform** for all map-related features.  Set up a Google Cloud project and **API key** for the Maps SDK【36†L392-L394】. Use the **Maps SDK** for the map display and the **Fused Location Provider** (Android/iOS) to get live GPS updates. During a run, collect the device’s latitude/longitude and send these to Google’s **Roads API (SnapToRoads)**. The Roads API “snaps” raw GPS points to the nearest road path, returning smooth coordinates; drawing a **polyline** through these points will trace the route【31†L7-L10】. Render this polyline on the map in real time so the runner sees their path form. Optionally, use the **Directions API** for route generation: for a given start/end (or waypoints), request a walking route and decode the returned polyline into coordinates【33†L1-L4】. In short, Google’s mapping services let us “map out running routes on a digital map, calculate distances” and display them【27†L31-L34】.
+
+- **API Setup:** Follow Google’s Quickstart: create a Maps project, obtain and restrict an API key, and add it securely to the app【36†L392-L394】.  
+- **Polyline Drawing:** Use the Maps SDK’s polyline feature. After snapping points via Roads API, feed the list of LatLngs to the polyline. This ensures the drawn path matches real roads and tracks.  
+- **Distance/Pace Calculation:** Continuously update distance by summing between snapped points. Pace and calories can be calculated locally using the distance and time (or obtained from Google’s Distance Matrix if needed).
+
+## Custom Route Feature
+
+Add an **optional “Create Custom Route” mode**. In this mode, the user taps on the map to set multiple waypoints (start, intermediate, end). Once points are selected, call Google’s Directions API (walking mode) to compute the route polyline between them. Decode and display this polyline, and show the total distance. WalkJogRun (a known Google Maps Platform demo) similarly lets users “map out their running routes” and share them【27†L31-L34】. We can label this feature “My Routes” or “Plan Route”. After creation, the user can save or start running that custom route. This gives runners freedom to define and reuse favorite paths.
+
+## Animations & Visual Effects
+
+In keeping with modern UI trends, use **smooth transitions and animations** throughout. For example, animate the transition when the timer starts/stops and when switching tabs. Implement **glassmorphism blur** under stat panels: semi-transparent blurred backgrounds behind text (on top of the map image) give a premium, layered feel. Subtle shadow and fade animations (like numbers counting up) will make the app feel responsive and polished. All motion should feel fluid but unobtrusive.
+
+## Final AI Prompt Example
+
+- **Design Style:** Create a mobile running/fitness app UI named **“Zolo”** in the style of Adidas Running. Use a **black (#000)** background with white sections for cards and stats, and Adidas’s signature **golden-yellow (#EDE734)** for primary buttons and highlights【11†L271-L275】. Choose a bold geometric sans-serif font (similar to Adidas’s custom Adihaus DIN) for headings, and a clean sans for body text【39†L560-L563】. The overall look should be sleek and sporty.
+
+- **Home (Run) Screen:** Show a large timer at the top, with **Distance (km)**, **Duration**, and **Calories** displayed below in big, legible text. (The official app emphasizes “distance, pace, calories burned”【41†L137-L140】.) The background is a live **Google Map** with the user’s route overlaid as a colored line. At the bottom or center, include a prominent **“Start Live Run”** button (golden-yellow) and a **Pause/Finish** button that appears during a run. All stats should update in real time as the user runs.
+
+- **Goals/Plans Screen:** Provide cards or list items for training plans (e.g. “5K for Beginners”, “Half Marathon Guide”). Each card has a white/light panel with a colored accent bar or icon. Include brief info (target distance/time). Use Adidas’s dark gray or black backgrounds with white text, and golden-yellow accents for selected/highlighted cards.
+
+- **Stats/Profile Screen:** Show the user’s run history, totals, and achievements. Use charts or progress bars (in accent color) for weekly/monthly distance. Display total runs, total distance, and personal bests. Include social elements like leaderboards or friend challenges if space permits. Keep the layout card-based, with subtle blur behind overlay cards if over a background.
+
+- **Google Maps Features:** Integrate the **Google Maps SDK**. Use location services to track the runner’s position and draw their path. For example, call the Maps Roads API to snap GPS points to roads and draw a smooth polyline【31†L7-L10】. To calculate a custom route, use the Directions API: take user-selected waypoints and obtain an encoded route polyline【33†L1-L4】. Display this custom route on the map and show its total distance. This mimics the functionality where users can plot and follow their own routes【27†L31-L34】.
+
+- **Animations & Effects:** Include subtle animations (e.g. animated stats counters, button state changes) and smooth screen transitions. Use a frosted-glass (blur) effect behind stat cards or navigation bars for a premium look. All interactive elements (buttons, cards) should have touch animations consistent with modern mobile UX.
+
+Each screen design should follow the Adidas Running app’s aesthetic: plenty of whitespace, bold text for stats, and clean iconography. Ensure all elements are export-ready (vector icons, scalable layouts). 
+
+**Prompt Context:** This output should serve as the final prompt given to an AI UI-generator. It combines all researched details (colors【11†L271-L275】, fonts【39†L560-L563】, screen specs, Google Maps integration【36†L392-L394】【31†L7-L10】, and animations) so that the generated app closely matches the Adidas Running app style.

@@ -1,0 +1,13 @@
+packages:
+  "framer-motion": "For smooth layout transitions and athletic counter animations"
+  "recharts": "For the weekly progress bar chart on the stats screen"
+  "date-fns": "For date formatting and manipulation in run history"
+  "clsx": "For conditional class merging"
+  "tailwind-merge": "For merging tailwind classes safely"
+  "@radix-ui/react-dialog": "For edit profile modal"
+  "@radix-ui/react-slot": "For reusable component slots"
+
+images:
+  - path: "artifacts/zolo-app/public/images/map-dark.png"
+    description: "A dark mode modern minimalist city street map from a top-down view. Mostly black and very dark grey asphalt with subtle dark blue/grey water features. Very tactical, athletic, and high-contrast suitable as a background for a running app."
+    aspect_ratio: "9:16"
